@@ -30,6 +30,8 @@ INSERT INTO items (id, sku, name, kind, base_unit, reorder_point, safety_stock, 
   (8, 'FG-PUMP-15', 'AquaFlow 1.5 kW pump', 'finished', 'ea', 0, 10, 3, 18000, NULL),
   (9, 'FG-PUMP-07', 'AquaFlow 0.75 kW pump', 'finished', 'ea', 0, 5, 3, 12500, NULL);
 
+UPDATE items SET weight_kg = CASE id WHEN 7 THEN 9 WHEN 8 THEN 18 WHEN 9 THEN 12 ELSE 1 END;
+
 INSERT INTO unit_conversions (item_id, from_unit, to_unit, factor) VALUES
   (NULL, 'g', 'kg', 0.001),
   (2, 'spool', 'm', 500),

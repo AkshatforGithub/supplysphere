@@ -48,7 +48,8 @@ CREATE TABLE items (
   safety_stock numeric(14,4) NOT NULL DEFAULT 0 CHECK (safety_stock >= 0),
   lead_time_days int NOT NULL DEFAULT 7 CHECK (lead_time_days >= 0),
   std_cost_cents bigint NOT NULL DEFAULT 0 CHECK (std_cost_cents >= 0),
-  shelf_life_days int CHECK (shelf_life_days > 0)
+  shelf_life_days int CHECK (shelf_life_days > 0),
+  weight_kg numeric(8,2) NOT NULL DEFAULT 1 CHECK (weight_kg > 0)
 );
 
 -- item_id NULL = a global conversion (e.g. g -> kg) usable by every item

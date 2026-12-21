@@ -11,12 +11,12 @@ export async function as(id: string): Promise<User> {
 export const uid = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 
 /** A fresh raw item with released stock so a test never depends on (or disturbs) seeded balances. */
-export async function rawItemWithStock(opts: { lots: number[]; unit?: string; binId?: number; supplierId?: number; price?: number }) {
+export async function rawItemWithStock(opts: { lots: number[]; unit?: string; binId?: number; supplierId?: number; price?: number; kind?: string; cost?: number }) {
   return tx(async (c) => {
     const sku = `T-${uid()}`;
     const item = await one<{ id: number; sku: string }>(
-      "INSERT INTO items (sku, name, kind, base_unit, std_cost_cents, reorder_point, safety_stock) VALUES ($1, $2, 'raw', $3, 100, 10, 5) RETURNING id, sku",
-      [sku, `Test material ${sku}`, opts.unit ?? "ea"], c);
+      "INSERT INTO items (sku, name, kind, base_unit, std_cost_cents, reorder_point, safety_stock, weight_kg) VALUES ($1, $2, $3, $4, $5, 10, 5, 10) RETURNING id, sku",
+      [sku, `Test material ${sku}`, opts.kind ?? "raw", opts.unit ?? "ea", opts.cost ?? 100], c);
     if (opts.supplierId) {
       await c.query("INSERT INTO supplier_items (supplier_id, item_id, price_cents, purchase_unit, lead_time_days) VALUES ($1,$2,$3,$4,5)",
         [opts.supplierId, item!.id, opts.price ?? 100, opts.unit ?? "ea"]);
