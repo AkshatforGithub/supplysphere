@@ -2,7 +2,7 @@
 
 Procurement, warehouse, production planning and quality for a pump manufacturer (Pune Pump Works), in a single Next.js app on Postgres.
 
-**Live:** _deploying_
+**Live:** https://supplysphere-blue.vercel.app
 
 The core rule: work orders compete for the same raw material, and the system never lets them over-allocate it. Every stock change is a row in an append-only ledger, and every finished batch traces back to the supplier lots it was built from.
 
