@@ -214,5 +214,5 @@ export function Table({ children }: { children: React.ReactNode }) {
 }
 
 export function Mono({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <span className={`num text-[13px] ${className}`}>{children}</span>;
+  return <span className={`num whitespace-nowrap text-[13px] ${className}`}>{children}</span>;
 }

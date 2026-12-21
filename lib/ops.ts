@@ -52,7 +52,9 @@ export async function runChecks(user: User): Promise<{ checked_at: string; healt
        WHERE (p.promised_date < current_date AND p.status IN ('acknowledged','partially_received','sent'))
           OR (p.status = 'sent' AND p.sent_at < now() - interval '2 days')`),
     q(`SELECT e.id, e.kind, e.key, e.status, e.attempts, e.last_error, e.next_attempt_at, e.updated_at FROM integration_events e
-       WHERE e.status IN ('failed','dead') OR (e.status = 'pending' AND e.updated_at < now() - interval '5 minutes') ORDER BY e.updated_at`),
+       LEFT JOIN purchase_orders p ON e.kind = 'supplier_po' AND p.id = e.ref_id
+       WHERE (e.status IN ('failed','dead') OR (e.status = 'pending' AND e.updated_at < now() - interval '5 minutes'))
+         AND coalesce(p.status, '') <> 'cancelled' ORDER BY e.updated_at`),
     q(`SELECT l.lot_no, i.sku, l.status, l.created_at,
          CASE WHEN l.status = 'quarantine' THEN 'waiting for inspection over 3 days' ELSE 'on hold over 7 days' END AS problem
        FROM lots l JOIN items i ON i.id = l.item_id
@@ -84,13 +86,19 @@ export async function runChecks(user: User): Promise<{ checked_at: string; healt
 export async function retryIntegrations(user: User, eventIds?: number[]) {
   requireRole(user, "procurement", "exec");
   const events = await q<{ id: number; ref_id: number; key: string }>(
-    `SELECT id, ref_id, key FROM integration_events WHERE kind = 'supplier_po' AND status IN ('failed','dead')
-     AND ($1::int[] IS NULL OR id = ANY($1)) ORDER BY id`, [eventIds?.length ? eventIds : null]);
+    `SELECT e.id, e.ref_id, e.key FROM integration_events e JOIN purchase_orders p ON p.id = e.ref_id
+     WHERE e.kind = 'supplier_po' AND e.status IN ('failed','dead') AND p.status <> 'cancelled'
+     AND ($1::int[] IS NULL OR e.id = ANY($1)) ORDER BY e.id`, [eventIds?.length ? eventIds : null]);
   const results: { event_id: number; key: string; result: string; error?: string }[] = [];
   for (const e of events) {
     await q("UPDATE integration_events SET status = 'failed', attempts = least(attempts, 4) WHERE id = $1 AND status = 'dead'", [e.id]);
-    const r = (await sendPO(null, e.ref_id)) as { send_result: string; error?: string };
-    results.push({ event_id: e.id, key: e.key, result: r.send_result, error: r.error });
+    try {
+      const r = (await sendPO(null, e.ref_id)) as { send_result: string; error?: string };
+      results.push({ event_id: e.id, key: e.key, result: r.send_result, error: r.error });
+    } catch (err) {
+      // e.g. the PO was cancelled meanwhile: report it and keep going with the rest
+      results.push({ event_id: e.id, key: e.key, result: "skipped", error: (err as Error).message });
+    }
   }
   await tx((c) => audit(c, user, "retry", "integration_events", "batch", { results }));
   return results;
