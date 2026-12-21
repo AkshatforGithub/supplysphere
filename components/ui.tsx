@@ -206,7 +206,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export function Table({ children }: { children: React.ReactNode }) {
   return (
     <div className="-mx-4 overflow-x-auto px-4">
-      <table className="w-full min-w-[560px] border-collapse text-sm [&_td]:border-b [&_td]:border-line/70 [&_td]:px-2 [&_td]:py-2 [&_th]:border-b-2 [&_th]:border-ink [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-[11px] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-steel">
+      <table className="w-full border-collapse text-sm [&_td]:border-b [&_td]:border-line/70 [&_td]:px-2 [&_td]:py-2 [&_th]:border-b-2 [&_th]:border-ink [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-[11px] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-steel">
         {children}
       </table>
     </div>

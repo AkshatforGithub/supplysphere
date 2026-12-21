@@ -70,7 +70,7 @@ export default function Quality() {
         <Stat label="Recent passes" value={recent.data?.filter((r) => r.status === "pass").length ?? "…"} />
         <Stat label="Recent fails" value={recent.data?.filter((r) => r.status === "fail").length ?? "…"} />
       </div>
-      <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
+      <div className="grid gap-5 xl:grid-cols-[3fr_2fr] [&>*]:min-w-0">
         <Panel title="To inspect" subtitle="Quarantined lots: they cannot be reserved, issued or shipped until they pass">
           <ErrorNote error={queue.error} />
           {queue.isLoading ? <Loading /> : !queue.data?.length ? <Empty>Queue is clear</Empty> : (

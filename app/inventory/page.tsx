@@ -15,7 +15,7 @@ function MoveModal({ bal, mode, onClose, bins }: { bal: Bal | null; mode: "trans
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  const act = useAction<unknown, { status?: string; value_cents?: number }>(() => { if (mode === "transfer") close(); });
+  const act = useAction<unknown, { status?: string; value_cents?: number }>(() => { if (mode === "transfer") onClose(); });
   const close = () => { act.reset(); setAmount(""); setReason(""); setTo(""); onClose(); };
   if (!bal) return null;
   const targets = bins.filter((b) => b.warehouse_id === bal.warehouse_id && b.id !== bal.bin_id);
@@ -145,7 +145,7 @@ export default function Inventory() {
           </div>
         )}
       </Panel>
-      <MoveModal bal={sel?.bal ?? null} mode={sel?.mode ?? "transfer"} onClose={() => setSel(null)} bins={master.data?.bins ?? []} />
+      <MoveModal key={sel ? `${sel.bal.id}-${sel.mode}` : "none"} bal={sel?.bal ?? null} mode={sel?.mode ?? "transfer"} onClose={() => setSel(null)} bins={master.data?.bins ?? []} />
     </Shell>
   );
 }

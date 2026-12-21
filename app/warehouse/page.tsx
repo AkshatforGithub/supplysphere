@@ -104,7 +104,7 @@ export default function Warehouse() {
       {myWh?.code === "FG" && (
         <div className="panel px-4 py-3 text-sm">Finished goods store: inbound comes from production. Go to <Link className="underline" href="/dispatch">Dispatch</Link> to pick and ship.</div>
       )}
-      <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
+      <div className="grid gap-5 xl:grid-cols-[3fr_2fr] [&>*]:min-w-0">
         <Panel title="Expected deliveries" subtitle="Open a PO to receive against it">
           <ErrorNote error={pos.error} />
           {pos.isLoading ? <Loading /> : due.length === 0 ? <Empty>No open deliveries for this store</Empty> : (
