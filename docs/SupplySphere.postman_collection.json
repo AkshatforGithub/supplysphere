@@ -1,0 +1,1535 @@
+{
+  "info": {
+    "name": "SupplySphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Suppliers",
+      "item": [
+        {
+          "name": "Suppliers with catalog and open POs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suppliers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a supplier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suppliers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SUP-ACME\",\n  \"name\": \"Acme Castings\",\n  \"email\": \"po@acme.example\",\n  \"country\": \"IN\",\n  \"api_mode\": \"ok\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update supplier (name, email, api_mode, active)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suppliers/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suppliers",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"api_mode\": \"ok\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purchase orders",
+      "item": [
+        {
+          "name": "List POs (suppliers see only their own sent POs)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/purchase-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a PO; quantities in any convertible unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/purchase-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplier_id\": 2,\n  \"submit\": true,\n  \"expected_date\": \"2027-01-20\",\n  \"lines\": [\n    {\n      \"item_id\": 3,\n      \"qty\": 120,\n      \"unit\": \"ea\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "PO with lines, receipts and supplier-API status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/purchase-orders/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "submit | approve | reject | send | ack | cancel (optimistic lock with version)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-anita"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/purchase-orders/1/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders",
+                "1",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "EDI-850-like export of a PO",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/purchase-orders/1/edi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders",
+                "1",
+                "edi"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goods receipt",
+      "item": [
+        {
+          "name": "Recent goods receipts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-arjun"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "receipts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Receive goods (idempotent on idempotency_key; over-receipt rejected)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-arjun"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "receipts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"po_id\": 14,\n  \"idempotency_key\": \"gr-po1005-dock2-0001\",\n  \"lines\": [\n    {\n      \"po_line_id\": 14,\n      \"qty\": 200,\n      \"bin_id\": 1,\n      \"supplier_lot\": \"DSW-78201\"\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quality",
+      "item": [
+        {
+          "name": "Inspection queue (?status=pending,hold)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-samir"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspections"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record pass / fail / hold",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-samir"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspections/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspections",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"result\": \"pass\",\n  \"sample_size\": 10,\n  \"defects\": 0,\n  \"measurements\": {\n    \"thickness_mm\": 1.2\n  }\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lots & trace",
+      "item": [
+        {
+          "name": "Lots (?lot_no= for scans, status, item_id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-samir"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lots"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Full trace: upstream lots, downstream lots, receipt, batch, dispatches, ledger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-vikram"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lots/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lots",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "QR label (SVG)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lots/1/qr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lots",
+                "1",
+                "qr"
+              ]
+            }
+          }
+        },
+        {
+          "name": "hold (cascades to child lots) | release",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-samir"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lots/1/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lots",
+                "1",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Seal weep at 6 bar on sample\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BOM",
+      "item": [
+        {
+          "name": "BOM versions with lines (?item_id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/boms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boms"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a new draft BOM version (validated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/boms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 9,\n  \"output_qty\": 1,\n  \"work_center_id\": 2,\n  \"hours_per_unit\": 0.6,\n  \"lines\": [\n    {\n      \"component_id\": 1,\n      \"qty\": 3,\n      \"unit\": \"kg\",\n      \"scrap_pct\": 2\n    },\n    {\n      \"component_id\": 3,\n      \"qty\": 2,\n      \"unit\": \"ea\",\n      \"scrap_pct\": 0\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Dry-run validation (cycles, units, quantities)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/boms/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boms",
+                "validate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 7,\n  \"work_center_id\": 1,\n  \"hours_per_unit\": 0.5,\n  \"lines\": [\n    {\n      \"component_id\": 8,\n      \"qty\": 1,\n      \"unit\": \"ea\",\n      \"scrap_pct\": 0\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Activate a draft and retire the previous version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/boms/1/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boms",
+                "1",
+                "activate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Work orders",
+      "item": [
+        {
+          "name": "Work orders (?status=planned,released)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/work-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "work-orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a work order on the active BOM",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/work-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "work-orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 8,\n  \"qty\": 12,\n  \"due_date\": \"2027-01-10\",\n  \"priority\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Work order with requirements, shortages, reservations, batches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/work-orders/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "work-orders",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "release (all-or-nothing FEFO reservation) | issue | complete | close | cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/work-orders/1/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "work-orders",
+                "1",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Book output: quarantined lot with genealogy (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/work-orders/1/output",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "work-orders",
+                "1",
+                "output"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qty_good\": 10,\n  \"qty_scrap\": 0,\n  \"bin_id\": 4,\n  \"idempotency_key\": \"wo-1003-batch-01\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "Stock balances by lot and bin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-arjun"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Per-item available / reserved / quarantine / hold / on order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Stock ledger (append-only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-arjun"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/ledger",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "ledger"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Move free stock between bins",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-arjun"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/transfer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "transfer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"balance_id\": 2,\n  \"to_bin_id\": 2,\n  \"qty\": 100\n}"
+            }
+          }
+        },
+        {
+          "name": "Stock adjustments (?status=pending)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-anita"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/adjustments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adjustments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Adjust or cycle-count (over the limit waits for finance)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-arjun"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/adjustments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adjustments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"balance_id\": 6,\n  \"counted_qty\": 4090,\n  \"reason\": \"Cycle count bay A1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "approve | reject (finance, within approval limit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-anita"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/adjustments/1/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "adjustments",
+                "1",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dispatch",
+      "item": [
+        {
+          "name": "Dispatches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-kavya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dispatches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dispatches"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a dispatch from released finished-goods lots",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-kavya"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dispatches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dispatches"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": \"Godavari Pumps & Pipes\",\n  \"address\": \"Aurangabad, MH\",\n  \"due_date\": \"2027-01-05\",\n  \"lines\": [\n    {\n      \"balance_id\": 15,\n      \"qty\": 3\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Dispatch with weight and sandbox shipping quotes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-kavya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dispatches/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dispatches",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "label (shipping sandbox) | ship (re-checks lot status, deducts stock) | cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-kavya"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dispatches/1/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dispatches",
+                "1",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service\": \"road\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Planning",
+      "item": [
+        {
+          "name": "mrp | shortages | reorder | forecast | capacity (each lists its assumptions)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planning/mrp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "planning",
+                "mrp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Raise submitted POs from MRP buy lines (cheapest supplier)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/planning/requisitions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "planning",
+                "requisitions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_ids\": [\n    3,\n    4\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Demand plan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a demand line",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 8,\n  \"due_date\": \"2027-02-01\",\n  \"qty\": 20,\n  \"note\": \"Dealer order\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Log work-center downtime",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/downtime",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "downtime"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_center_id\": 2,\n  \"reason\": \"Test bench leak\",\n  \"minutes\": 45\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "kpis | suppliers | inventory-aging | yield | fulfillment | downtime (?format=csv)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-vikram"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/analytics/mrp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "analytics",
+                "mrp"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integrations",
+      "item": [
+        {
+          "name": "CSV import: items | prices (?dry_run=true); all rows validated first",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              },
+              {
+                "key": "Content-Type",
+                "value": "text/csv"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/import/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "import",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "supplier_code,sku,price_cents,purchase_unit,lead_time_days\nSUP-PRECIS,RM-BRG,245,ea,14\n"
+            }
+          }
+        },
+        {
+          "name": "CSV export: items | ledger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/export/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "export",
+                "items"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operations",
+      "item": [
+        {
+          "name": "Incident checks: stock mismatch, reservation drift, duplicate receipts, stuck WOs, BOM, supplier delays, integration backlog, quality ageing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-vikram"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ops/checks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ops",
+                "checks"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Retry failed supplier sends (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ops/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ops",
+                "retry"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Reconcile balances to the ledger (audited)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-vikram"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ops/reconcile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ops",
+                "reconcile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Failure drill: stock_mismatch | supplier_outage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-vikram"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ops/drill/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ops",
+                "drill",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplier_id\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health and database readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Current demo account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List demo accounts (login page)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Reference data: items, bins, warehouses, work centers, suppliers, units",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-meera"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/master",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "master"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Append-only audit trail (filter by entity, entity_id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-vikram"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/audit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "audit"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4821 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SupplySphere API",
+    "version": "1.0.0",
+    "description": "Procurement, warehouse, production planning and quality API. All responses use { data } or { error: { code, message, details, request_id } }. Every response carries an x-request-id header."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Suppliers"
+    },
+    {
+      "name": "Purchase orders"
+    },
+    {
+      "name": "Goods receipt"
+    },
+    {
+      "name": "Quality"
+    },
+    {
+      "name": "Lots & trace"
+    },
+    {
+      "name": "BOM"
+    },
+    {
+      "name": "Work orders"
+    },
+    {
+      "name": "Inventory"
+    },
+    {
+      "name": "Dispatch"
+    },
+    {
+      "name": "Planning"
+    },
+    {
+      "name": "Analytics"
+    },
+    {
+      "name": "Integrations"
+    },
+    {
+      "name": "Operations"
+    },
+    {
+      "name": "System"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health and database readiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Current demo account",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "System"
+        ],
+        "summary": "List demo accounts (login page)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/master": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Reference data: items, bins, warehouses, work centers, suppliers, units",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/audit": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Append-only audit trail (filter by entity, entity_id)",
+        "parameters": [
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-vikram"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/suppliers": {
+      "get": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Suppliers with catalog and open POs",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Create a supplier",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "SUP-ACME",
+                "name": "Acme Castings",
+                "email": "po@acme.example",
+                "country": "IN",
+                "api_mode": "ok"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/suppliers/{id}": {
+      "patch": {
+        "tags": [
+          "Suppliers"
+        ],
+        "summary": "Update supplier (name, email, api_mode, active)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "api_mode": "ok"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders": {
+      "get": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "List POs (suppliers see only their own sent POs)",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "Create a PO; quantities in any convertible unit",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "supplier_id": 2,
+                "submit": true,
+                "expected_date": "2027-01-20",
+                "lines": [
+                  {
+                    "item_id": 3,
+                    "qty": 120,
+                    "unit": "ea"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders/{id}": {
+      "get": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "PO with lines, receipts and supplier-API status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/purchase-orders/{id}/{action}": {
+      "post": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "submit | approve | reject | send | ack | cancel (optimistic lock with version)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "submit",
+                "approve",
+                "reject",
+                "send",
+                "ack",
+                "cancel"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-anita"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "version": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders/{id}/edi": {
+      "get": {
+        "tags": [
+          "Purchase orders"
+        ],
+        "summary": "EDI-850-like export of a PO",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {}
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/receipts": {
+      "get": {
+        "tags": [
+          "Goods receipt"
+        ],
+        "summary": "Recent goods receipts",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-arjun"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Goods receipt"
+        ],
+        "summary": "Receive goods (idempotent on idempotency_key; over-receipt rejected)",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-arjun"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "po_id": 14,
+                "idempotency_key": "gr-po1005-dock2-0001",
+                "lines": [
+                  {
+                    "po_line_id": 14,
+                    "qty": 200,
+                    "bin_id": 1,
+                    "supplier_lot": "DSW-78201"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inspections": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Inspection queue (?status=pending,hold)",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-samir"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/inspections/{id}": {
+      "post": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Record pass / fail / hold",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-samir"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "result": "pass",
+                "sample_size": 10,
+                "defects": 0,
+                "measurements": {
+                  "thickness_mm": 1.2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lots": {
+      "get": {
+        "tags": [
+          "Lots & trace"
+        ],
+        "summary": "Lots (?lot_no= for scans, status, item_id)",
+        "parameters": [
+          {
+            "name": "lot_no",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-samir"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/lots/{id}": {
+      "get": {
+        "tags": [
+          "Lots & trace"
+        ],
+        "summary": "Full trace: upstream lots, downstream lots, receipt, batch, dispatches, ledger",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-vikram"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/lots/{id}/qr": {
+      "get": {
+        "tags": [
+          "Lots & trace"
+        ],
+        "summary": "QR label (SVG)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/svg+xml": {}
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/lots/{id}/{action}": {
+      "post": {
+        "tags": [
+          "Lots & trace"
+        ],
+        "summary": "hold (cascades to child lots) | release",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hold",
+                "release"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-samir"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "reason": "Seal weep at 6 bar on sample"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/boms": {
+      "get": {
+        "tags": [
+          "BOM"
+        ],
+        "summary": "BOM versions with lines (?item_id)",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "BOM"
+        ],
+        "summary": "Create a new draft BOM version (validated)",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "item_id": 9,
+                "output_qty": 1,
+                "work_center_id": 2,
+                "hours_per_unit": 0.6,
+                "lines": [
+                  {
+                    "component_id": 1,
+                    "qty": 3,
+                    "unit": "kg",
+                    "scrap_pct": 2
+                  },
+                  {
+                    "component_id": 3,
+                    "qty": 2,
+                    "unit": "ea",
+                    "scrap_pct": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/boms/validate": {
+      "post": {
+        "tags": [
+          "BOM"
+        ],
+        "summary": "Dry-run validation (cycles, units, quantities)",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "item_id": 7,
+                "work_center_id": 1,
+                "hours_per_unit": 0.5,
+                "lines": [
+                  {
+                    "component_id": 8,
+                    "qty": 1,
+                    "unit": "ea",
+                    "scrap_pct": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/boms/{id}/activate": {
+      "post": {
+        "tags": [
+          "BOM"
+        ],
+        "summary": "Activate a draft and retire the previous version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/work-orders": {
+      "get": {
+        "tags": [
+          "Work orders"
+        ],
+        "summary": "Work orders (?status=planned,released)",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Work orders"
+        ],
+        "summary": "Create a work order on the active BOM",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "item_id": 8,
+                "qty": 12,
+                "due_date": "2027-01-10",
+                "priority": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-orders/{id}": {
+      "get": {
+        "tags": [
+          "Work orders"
+        ],
+        "summary": "Work order with requirements, shortages, reservations, batches",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/work-orders/{id}/{action}": {
+      "post": {
+        "tags": [
+          "Work orders"
+        ],
+        "summary": "release (all-or-nothing FEFO reservation) | issue | complete | close | cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "release",
+                "issue",
+                "complete",
+                "close",
+                "cancel"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/work-orders/{id}/output": {
+      "post": {
+        "tags": [
+          "Work orders"
+        ],
+        "summary": "Book output: quarantined lot with genealogy (idempotent)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "qty_good": 10,
+                "qty_scrap": 0,
+                "bin_id": 4,
+                "idempotency_key": "wo-1003-batch-01"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Stock balances by lot and bin",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_zero",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-arjun"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/inventory/items": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Per-item available / reserved / quarantine / hold / on order",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/inventory/ledger": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Stock ledger (append-only)",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-arjun"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/inventory/transfer": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Move free stock between bins",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-arjun"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "balance_id": 2,
+                "to_bin_id": 2,
+                "qty": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "/adjustments": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Stock adjustments (?status=pending)",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-anita"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Adjust or cycle-count (over the limit waits for finance)",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-arjun"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "balance_id": 6,
+                "counted_qty": 4090,
+                "reason": "Cycle count bay A1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/adjustments/{id}/{action}": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "approve | reject (finance, within approval limit)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "approve",
+                "reject"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-anita"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/dispatches": {
+      "get": {
+        "tags": [
+          "Dispatch"
+        ],
+        "summary": "Dispatches",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-kavya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Dispatch"
+        ],
+        "summary": "Create a dispatch from released finished-goods lots",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-kavya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "customer": "Godavari Pumps & Pipes",
+                "address": "Aurangabad, MH",
+                "due_date": "2027-01-05",
+                "lines": [
+                  {
+                    "balance_id": 15,
+                    "qty": 3
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dispatches/{id}": {
+      "get": {
+        "tags": [
+          "Dispatch"
+        ],
+        "summary": "Dispatch with weight and sandbox shipping quotes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-kavya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/dispatches/{id}/{action}": {
+      "post": {
+        "tags": [
+          "Dispatch"
+        ],
+        "summary": "label (shipping sandbox) | ship (re-checks lot status, deducts stock) | cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label",
+                "ship",
+                "cancel"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-kavya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "service": "road"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planning/{report}": {
+      "get": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "mrp | shortages | reorder | forecast | capacity (each lists its assumptions)",
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mrp",
+                "shortages",
+                "reorder",
+                "forecast",
+                "capacity"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/planning/requisitions": {
+      "post": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Raise submitted POs from MRP buy lines (cheapest supplier)",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "item_ids": [
+                  3,
+                  4
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/demand": {
+      "get": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Demand plan",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Add a demand line",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "item_id": 8,
+                "due_date": "2027-02-01",
+                "qty": 20,
+                "note": "Dealer order"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/downtime": {
+      "post": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Log work-center downtime",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-meera"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "work_center_id": 2,
+                "reason": "Test bench leak",
+                "minutes": 45
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/{report}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "kpis | suppliers | inventory-aging | yield | fulfillment | downtime (?format=csv)",
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kpis",
+                "suppliers",
+                "inventory-aging",
+                "yield",
+                "fulfillment",
+                "downtime"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-vikram"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/import/{kind}": {
+      "post": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "CSV import: items | prices (?dry_run=true); all rows validated first",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "items",
+                "prices"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "example": "supplier_code,sku,price_cents,purchase_unit,lead_time_days\nSUP-PRECIS,RM-BRG,245,ea,14\n"
+            }
+          }
+        }
+      }
+    },
+    "/export/{kind}": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "CSV export: items | ledger",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "items",
+                "ledger"
+              ]
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {}
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/ops/checks": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Incident checks: stock mismatch, reservation drift, duplicate receipts, stuck WOs, BOM, supplier delays, integration backlog, quality ageing",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-vikram"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        }
+      }
+    },
+    "/ops/retry": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Retry failed supplier sends (idempotent)",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-priya"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/ops/reconcile": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Reconcile balances to the ledger (audited)",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-vikram"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/ops/drill/{kind}": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Failure drill: stock_mismatch | supplier_outage",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "u-vikram"
+            },
+            "description": "Demo account id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {},
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {},
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No demo account"
+          },
+          "403": {
+            "description": "Not allowed for this role / scope"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict: state, stale version, shortage, insufficient stock"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "supplier_id": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
