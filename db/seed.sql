@@ -74,7 +74,7 @@ INSERT INTO bom_lines (bom_id, component_id, qty, unit, scrap_pct) VALUES
 -- ---------- purchase orders ----------
 INSERT INTO purchase_orders (id, po_no, supplier_id, warehouse_id, status, total_cents, created_by, approved_by, approved_at, sent_at, expected_date, promised_date, created_at) VALUES
   (1, 'PO-0901', 1, 1, 'received', 120000, 'u-meera', 'u-priya', now() - interval '92 days', now() - interval '92 days', (now() - interval '82 days')::date, (now() - interval '82 days')::date, now() - interval '93 days'),
-  (2, 'PO-0902', 1, 1, 'received', 675000, 'u-priya', 'u-anita', now() - interval '88 days', now() - interval '88 days', (now() - interval '75 days')::date, (now() - interval '75 days')::date, now() - interval '89 days'),
+  (2, 'PO-0902', 1, 1, 'received', 720000, 'u-priya', 'u-anita', now() - interval '88 days', now() - interval '88 days', (now() - interval '75 days')::date, (now() - interval '75 days')::date, now() - interval '89 days'),
   (3, 'PO-0903', 2, 1, 'received', 55000, 'u-meera', 'u-priya', now() - interval '86 days', now() - interval '86 days', (now() - interval '72 days')::date, (now() - interval '72 days')::date, now() - interval '87 days'),
   (4, 'PO-0904', 2, 1, 'received', 15000, 'u-meera', 'u-priya', now() - interval '35 days', now() - interval '35 days', (now() - interval '21 days')::date, (now() - interval '21 days')::date, now() - interval '36 days'),
   (5, 'PO-0905', 2, 1, 'received', 108000, 'u-meera', 'u-priya', now() - interval '83 days', now() - interval '83 days', (now() - interval '60 days')::date, (now() - interval '60 days')::date, now() - interval '84 days'),
@@ -91,7 +91,7 @@ INSERT INTO purchase_orders (id, po_no, supplier_id, warehouse_id, status, total
 
 INSERT INTO po_lines (id, po_id, item_id, qty, received_qty, unit_price_cents) VALUES
   (1, 1, 1, 1000, 1000, 120),
-  (2, 2, 2, 15000, 15000, 45),
+  (2, 2, 2, 16000, 16000, 45),
   (3, 3, 3, 220, 220, 250),
   (4, 4, 3, 60, 60, 250),
   (5, 5, 4, 120, 120, 900),
@@ -145,7 +145,7 @@ INSERT INTO goods_receipts (id, gr_no, po_id, idempotency_key, received_by, rece
   (10, 'GR-0910', 14, 'seed-gr-10', 'u-arjun', now() - interval '1 day');
 
 INSERT INTO gr_lines (gr_id, po_line_id, lot_id, bin_id, qty) VALUES
-  (1, 1, 1, 1, 1000), (2, 2, 2, 1, 15000), (3, 3, 3, 2, 220), (4, 4, 4, 2, 60),
+  (1, 1, 1, 1, 1000), (2, 2, 2, 1, 16000), (3, 3, 3, 2, 220), (4, 4, 4, 2, 60),
   (5, 5, 5, 2, 120), (6, 6, 6, 1, 5000), (7, 7, 7, 2, 40), (8, 8, 8, 2, 40),
   (9, 9, 9, 2, 30), (10, 14, 10, 1, 500);
 
@@ -236,7 +236,7 @@ SELECT b.id, b.item_id, b.bin_id, b.lot_id, v.qd, v.rd, v.reason, v.ref_type, v.
 FROM (VALUES
   -- receipts
   (1, 1000::numeric, 0::numeric, 'receipt', 'goods_receipt', 1, 'u-arjun', 80::numeric),
-  (2, 15000, 0, 'receipt', 'goods_receipt', 2, 'u-arjun', 75),
+  (2, 16000, 0, 'receipt', 'goods_receipt', 2, 'u-arjun', 75),
   (3, 220, 0, 'receipt', 'goods_receipt', 3, 'u-arjun', 70),
   (4, 60, 0, 'receipt', 'goods_receipt', 4, 'u-arjun', 20),
   (5, 120, 0, 'receipt', 'goods_receipt', 5, 'u-arjun', 61),
