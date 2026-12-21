@@ -110,3 +110,13 @@ export function route(handler: Handler) {
     return res;
   };
 }
+
+export function intParam(v: string | undefined, name = "id"): number {
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0) throw new ApiError(400, "invalid_input", `${name} must be a positive integer`);
+  return n;
+}
+
+export function searchParams(req: Request) {
+  return new URL(req.url).searchParams;
+}

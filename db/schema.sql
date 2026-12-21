@@ -381,4 +381,4 @@ CREATE INDEX audit_log_entity ON audit_log (entity, entity_id);
 CREATE TRIGGER audit_log_append_only BEFORE UPDATE OR DELETE ON audit_log
   FOR EACH ROW EXECUTE FUNCTION forbid_change();
 
-CREATE SEQUENCE doc_no_seq START 1001;
+CREATE SEQUENCE doc_no_seq START 2001;
